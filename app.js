@@ -459,7 +459,7 @@ renderArchive();
 // Shuffle the photographs every ten seconds while the page is visible.
 (()=>{
   const stage=document.querySelector('.hero .hero-image');if(!stage)return;
-  const sources=['public/photos/photo-39.jpg','public/photos/photo-37.jpg','public/photos/photo-36.jpg','public/photos/photo-45.jpg','public/photos/photo-44.jpg',...Array.from({length:6},(_,i)=>'public/featured/hero-0'+(i+1)+'.jpg')];
+  const sources=['public/photos/photo-39.jpg','public/photos/photo-37.jpg','public/photos/photo-36.jpg','public/photos/photo-45.jpg','public/photos/photo-44.jpg',...['01','04','05','06'].map(n=>'public/featured/hero-'+n+'.jpg')];
   const layers=sources.map(()=>{const el=document.createElement('div');el.className='hero-photo-slide';el.setAttribute('aria-hidden','true');stage.append(el);return el});
   let current=-1,queue=[],timer=0,request=0;
   const ready=new Map();
