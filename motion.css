@@ -1,0 +1,177 @@
+@font-face{font-family:Bebas Neue;src:url('public/fonts/BebasNeue.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Satoshi;src:url('public/fonts/Satoshi-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Satoshi;src:url('public/fonts/Satoshi-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Satoshi;src:url('public/fonts/Satoshi-Bold.woff2') format('woff2');font-weight:700 900;font-display:swap}
+:root{--serif:'Bebas Neue',Impact,sans-serif;--sans:Satoshi,Arial,sans-serif;--ink:#203128;--forest:#26392e;--paper:#e7e9db;--cream:#f2f1e6;--rust:#4e603d;--muted:#536254;--accent:#c4d29d}
+.hero-image{background-image:url('public/photos/photo-11.jpg');background-position:center 52%}
+.hero-shade{background:linear-gradient(0deg,rgba(17,28,21,.78),rgba(17,28,21,.22) 45%,rgba(17,28,21,.16) 75%,rgba(17,28,21,.35))}
+.hero-content{left:5.5%;bottom:15%;max-width:90%}
+.hero h1,.section h2,.gallery-meta h3,.article h3,.steps h3,.lessons summary,.viewer-copy h3{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:.95;text-transform:uppercase}
+.hero h1{font-size:clamp(88px,15vw,260px);margin:10px 0;line-height:.84}
+.hero h1 em,.section h2 em{font-style:normal;font-weight:400}
+.hero h1 em{display:inline}
+.hero p{font-weight:500;max-width:460px}
+.site-header .brand{font-family:'Bebas Neue',Impact,sans-serif;font-size:25px;font-weight:400;letter-spacing:.05em}
+.section h2{font-size:clamp(56px,8.5vw,145px)}
+.eyebrow,.tag{font-family:Satoshi,Arial,sans-serif}
+.manifesto{height:145vh;background:radial-gradient(ellipse at 50% 100%,#b7c49f,transparent 65%),var(--paper)}
+.manifesto-inner{display:block;--gap:calc(var(--split-progress,0)*19vw)}
+.manifesto span,.intro-mark,.gallery-watermark{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:0}
+.manifesto span{position:absolute;top:50%;font-size:clamp(80px,13vw,230px);line-height:1;transform:none}
+.manifesto .word-left{right:calc(50% + var(--gap));transform:translateY(-50%)}
+.manifesto .word-right{left:calc(50% + var(--gap));transform:translateY(-50%)}
+.manifesto p{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30vw;max-width:450px;font-family:var(--sans);font-size:clamp(18px,2vw,32px);font-weight:500;opacity:var(--manifesto-opacity,0)}
+.gallery-stage{background:var(--paper)}
+.gallery-meta h3{font-size:clamp(38px,5vw,84px)}
+.gallery-frame{width:clamp(220px,28vw,480px);height:55vh;max-height:670px;overflow:hidden;border-radius:2px;background:#26392e}
+.gallery-frame video,.gallery-frame img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.frame-overlay,.archive-card>span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;color:white;padding:clamp(14px,2vw,30px);background:linear-gradient(0deg,rgba(10,20,15,.88),rgba(10,20,15,.34) 35%,transparent 67%);pointer-events:none}
+.frame-overlay strong,.archive-card strong{font-family:'Bebas Neue',Impact,sans-serif;font-size:clamp(28px,3.4vw,55px);font-weight:400;line-height:1}
+.frame-overlay span{font:500 11px var(--sans);letter-spacing:.08em;margin:5px 0}
+.frame-overlay .frame-type{margin-bottom:8px;color:#e0e9c6;font-weight:700}
+.gallery-frame:not(.active) .frame-overlay{opacity:.82}
+.gallery-watermark{font-size:clamp(90px,19vw,310px)}
+.archive{background:var(--cream)}
+.archive-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px}
+.archive-filters button,.archive-more,.archive-nav button{border:1px solid #788771;background:transparent;border-radius:30px;padding:10px 16px;font-weight:700;font-size:13px}
+.archive-filters button[aria-pressed=true],.archive-more{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.archive-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.archive-card{position:relative;display:block;width:100%;height:clamp(260px,32vw,510px);padding:0;border:0;overflow:hidden;background:var(--forest);text-align:left}
+.archive-card img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.archive-card:hover img,.archive-card:focus-visible img{transform:scale(1.045)}
+.archive-card>span{padding:20px}
+.archive-card small{font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:10px;margin-bottom:7px}
+.archive-card strong{font-size:clamp(25px,2.8vw,46px);padding-right:25px}
+.archive-card i{position:absolute;right:18px;bottom:20px;font-style:normal;font-size:23px}
+.archive-more{display:block;margin:30px auto 0;padding:13px 20px}
+.archive-more[hidden]{display:none}
+.archive-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.archive-nav button:disabled{opacity:.4}
+.viewer-video{display:block;max-height:70svh;width:min(720px,90vw);object-fit:contain;background:#101a14}
+.viewer-copy h3{font-size:42px}
+.process{background:var(--paper);color:var(--ink)}
+.process .eyebrow.light{color:var(--rust)}
+.process p{color:var(--muted)}
+.process-track{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:start;margin-top:55px}
+.lens-sticky{position:sticky;top:15vh;display:flex;flex-direction:column;align-items:center;gap:18px;padding:20px}
+.lens-art{width:min(100%,460px);transform:rotate(var(--lens-angle,0deg));will-change:transform}
+.lens-art svg{display:block;width:100%;filter:drop-shadow(0 20px 22px #15231b36)}
+.lens-readout{width:min(100%,420px);display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;font-weight:700}
+.steps{display:block;border:0;background:transparent;margin:0}
+.steps article{background:transparent;border-top:1px solid #a5b19f;padding:32px 0;min-height:27vh;opacity:.56;transition:opacity .3s}
+.steps article.current{opacity:1}
+.steps article span{font:400 40px 'Bebas Neue',Impact,sans-serif;color:var(--rust)}
+.steps h3{font-size:clamp(36px,4.5vw,72px);margin:12px 0}
+.steps p{font-size:clamp(16px,1.4vw,22px);max-width:480px}
+.article h3,.lessons summary{font-size:clamp(28px,3vw,48px)}
+.footer h2{font-size:clamp(70px,10vw,170px)}
+@media(max-width:760px){
+ .hero{height:100svh;min-height:500px}
+ .hero-image{background-position:53% center}
+ .hero-content{left:6%;bottom:13%;max-width:90%}
+ .hero h1{font-size:clamp(66px,17vw,120px)}
+ .site-header .brand{font-size:17px}
+ .section h2{font-size:clamp(51px,14vw,92px)}
+ .manifesto{height:125vh}
+ .manifesto-inner{display:flex;flex-direction:column;gap:0}
+ .manifesto span{position:static;font-size:clamp(75px,23vw,150px);line-height:.88}
+ .manifesto .word-left{transform:translateX(calc(var(--split-progress,0)*-24vw))}
+ .manifesto .word-right{transform:translateX(calc(var(--split-progress,0)*24vw))}
+ .manifesto p{position:static;transform:none;width:84%;max-width:340px;min-width:0;order:3;margin-top:25px;font-size:18px}
+ .gallery-frame,.gallery-frame.landscape{width:62vw;height:46vh;top:55%}
+ .frame-overlay strong{font-size:30px}
+ .gallery-meta h3{font-size:38px}
+ .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .archive-card{height:53vw;min-height:170px}
+ .archive-card>span{padding:10px}
+ .archive-card strong{font-size:clamp(19px,5.2vw,34px);padding-right:12px}
+ .archive-card small{font-size:8px;margin-bottom:4px}
+ .archive-card i{right:8px;bottom:8px;font-size:15px}
+ .process-track{display:block;margin-top:20px}
+ .lens-sticky{position:relative;top:auto;padding:0;margin-bottom:22px}
+ .lens-art{width:65%;max-width:290px}
+ .lens-readout{width:75%}
+ .steps article{min-height:0;padding:20px 0}
+ .steps h3{font-size:40px}
+ .steps p{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ .manifesto p{opacity:1}
+ .lens-art{transform:none}
+ .steps article{opacity:1}
+}
+
+/* The device is the opening visual. The photo essays follow in full bleed. */
+.hero-image{background-image:url('public/images/hero.png');background-position:center center}
+.hero-shade{background:linear-gradient(90deg,rgba(15,27,20,.67),rgba(15,27,20,.19) 38%,transparent 62%),linear-gradient(0deg,rgba(15,27,20,.53),transparent 40%)}
+.hero-content{max-width:40%;bottom:17%}
+.hero h1{font-size:clamp(76px,11vw,190px);line-height:.86}
+.hero h1 em{display:block}
+.hero p{max-width:370px}
+.intro-mark{overflow:hidden;background:var(--paper);gap:1vw;animation:curtain-out .55s 1.65s both}
+.intro-mark span{position:relative;z-index:2;animation:intro-type .9s .55s cubic-bezier(.7,0,.2,1) both}
+.intro-mark span:first-child{--exit-x:-25vw}
+.intro-mark span:last-child{--exit-x:25vw}
+.intro-mark img{position:relative;width:12vw;height:13vw;object-fit:cover;animation:intro-image 1.5s .35s cubic-bezier(.7,0,.2,1) both}
+@keyframes intro-type{to{transform:translateX(var(--exit-x));opacity:0}}
+@keyframes intro-image{0%{width:12vw;height:13vw;clip-path:inset(0)}75%{opacity:1}100%{width:105vw;height:105vh;clip-path:inset(0);opacity:1}}
+@keyframes curtain-out{to{opacity:0;visibility:hidden}}
+.visual-stories{background:var(--forest)}
+.feature-scene{height:88svh;min-height:480px;position:relative;overflow:hidden;color:var(--cream)}
+.feature-scene img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);will-change:transform}
+.feature-scene::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,23,17,.8),transparent 58%);pointer-events:none}
+.feature-copy{position:absolute;z-index:1;left:5.5%;bottom:9%;max-width:90%}
+.feature-copy span,.feature-copy p{font:500 12px var(--sans);letter-spacing:.12em}
+.feature-copy h2{font:400 clamp(55px,9vw,150px)/.9 'Bebas Neue',Impact,sans-serif;text-transform:uppercase;margin:14px 0}
+.feature-copy p{font-size:clamp(15px,1.5vw,23px);letter-spacing:0;line-height:1.5;margin:0;max-width:560px}
+.landscape-reels{background:var(--forest);color:var(--cream)}
+.landscape-reels .eyebrow{color:var(--accent)}
+.landscape-reels p{color:#d4dfce}
+.wide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.wide-card{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;background:#14251b;border:0;padding:0;text-align:left}
+.wide-card video{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+.wide-card .frame-overlay strong{font-size:clamp(30px,3.6vw,60px)}
+.js-motion .reveal,.js-motion .reveal.visible{opacity:1;transform:none}
+@media(max-width:760px){
+ .hero-image{background-position:51% center}
+ .hero-shade{background:linear-gradient(0deg,rgba(15,27,20,.8),rgba(15,27,20,.15) 46%,transparent 70%)}
+ .hero-content{left:6%;bottom:10%;max-width:88%}
+ .hero h1{font-size:clamp(56px,13vw,95px)}
+ .hero h1 em{display:inline}
+ .hero p{font-size:14px;max-width:320px}
+ .intro-mark img{width:16vw;height:20vw;animation-name:intro-image-mobile}
+ @keyframes intro-image-mobile{0%{width:16vw;height:20vw}100%{width:105vw;height:105vh}}
+ .feature-scene{height:70svh;min-height:380px}
+ .feature-copy{left:6%;bottom:8%}
+ .feature-copy h2{font-size:clamp(48px,13vw,85px)}
+ .wide-grid{grid-template-columns:1fr;gap:14px}
+ .wide-card .frame-overlay strong{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){
+ .intro-mark{display:none}
+ .feature-scene img{transform:none!important;will-change:auto}
+}
+
+/* A single continuous product scene, with no image or frame swaps. */
+.hero{background:#d2d4d1;color:#26372c}
+.hero-image{background:none;overflow:hidden;transform:translateY(var(--hero-scroll,0px));will-change:transform}
+.hero-image::before{content:'';position:absolute;inset:0;background:url('public/images/xiaomi15-4k.webp') center center/cover no-repeat;animation:product-settle 1.7s cubic-bezier(.16,1,.3,1) both;transform-origin:70% 52%}
+.hero-image::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 33%,rgba(255,255,255,.19) 48%,transparent 63%);opacity:0;animation:product-light 2.2s .25s ease-out both}
+.hero-shade{background:linear-gradient(90deg,rgba(245,246,239,.38),transparent 47%)}
+.hero-content{animation:hero-copy-in .9s .18s cubic-bezier(.16,1,.3,1) both}
+.hero .eyebrow.light,.hero p,.hero-index,.device-label{color:#334439}
+.hero .round-link{background:#26392e;color:#f3f2e7}
+.hero .round-link span{background:#e8edda;color:#26392e}
+@keyframes product-settle{from{transform:scale(1.045)}to{transform:scale(1)}}
+@keyframes product-light{0%{transform:translateX(-70%);opacity:0}30%{opacity:.5}100%{transform:translateX(75%);opacity:0}}
+@keyframes hero-copy-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+ .hero{background:linear-gradient(160deg,#e4e5e0,#c7cbc6 60%,#e6e7df)}
+ .hero-image::before{inset:10% 0 27%;background-image:url('public/images/xiaomi15-mobile.webp');background-size:100% auto;background-position:center center;mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent);transform-origin:center}
+ .hero-shade{background:linear-gradient(0deg,rgba(229,231,222,.8),transparent 44%)}
+ .hero-content{bottom:10%}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-image{transform:none!important;will-change:auto}
+ .hero-image::before,.hero-image::after,.hero-content{animation:none}
+}

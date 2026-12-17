@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Lens in Pocket",
+  "short_name": "Lens in Pocket",
+  "description": "A mobile photography journal by Lens in Pocket.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#183843",
+  "theme_color": "#183843",
+  "icons": [
+    {"src": "/public/images/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/public/images/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

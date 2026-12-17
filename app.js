@@ -1,0 +1,281 @@
+const frames = [
+  ['Grassland Light','Nature','Sunlit grasses beneath a wide, cloud-filled sky.','reel/DhCdgWRNBBB'],
+  ['Misty Valley','Nature','A forested valley softened by drifting clouds.','reel/DhBmXa7TqbT'],
+  ['Last Light','Nature','The horizon at dusk, framed by silhouetted leaves.','reel/Dg1fuVLtr2h'],
+  ['Hibiscus in Light','Nature','A close view of a hibiscus, its petals catching the light.','reel/Dgy7VWiThfJ'],
+  ['The Passing Train','Street','Railway lines and a train in motion.','reel/Dgw7HOzt4Q_'],
+  ['Quiet Green','Nature','A quiet patch of light in an open green landscape.','reel/Dgu_MX2NQbf'],
+  ['Heritage Lines','Heritage','Historic architecture seen through a mobile lens.','reel/DasHhDXseLA'],
+  ['Festival Fire','Mobile studies','A glowing fire fills the foreground of a lively evening scene.','reel/DajjBUiMSnb'],
+  ['Sun Through the Clouds','Mobile studies','A bright sun finds a gap in heavy, textured clouds.','p/DZuxSQApreP'],
+  ['Rain on the Road','Street','A city road seen through a rain-darkened window.','p/DZhknAnsqTV'],
+  ['Carved Guardians','Heritage','Sculpted figures and ornament fill the upper levels of a temple.','p/DZFa7rlDMXL'],
+  ['Temple Tank Reflections','Heritage','Still water mirrors the buildings surrounding a temple tank.','p/DZDam2ak4Bv']
+].map(([title, category, caption, post], i) => ({title, category, caption, url:'https://www.instagram.com/lens_inpocket/'+post+'/', image:i<8?'public/images/reel-still-'+i+'.jpg':'public/photos/photo-'+String([3,1,20,31][i-8]).padStart(2,'0')+'.jpg',wide:i>=2&&i<=6}));
+const articles = [
+  {title:'Evening at Udupi Sri Krishna Temple',tag:'LIGHT STUDY · FIELD NOTE',image:'public/photos/photo-11.jpg',body:['I love how the evening light changes a place. At Udupi Sri Krishna Temple, the warm glow falls across the buildings while the sky slowly turns blue.','The temple surroundings were lively, but the light caught my eye first. I wanted to keep both the people and the quiet sky in the same photo.','The best part was how quickly the scene changed. A few minutes later, the colours would have looked completely different.']},
+  {title:'A journey through the window',tag:'STREET NOTES · FIELD NOTE',image:'public/photos/photo-01.jpg',body:['A window can turn an everyday journey into a photograph. Here, the dark window frame draws my eye towards the road and the traffic outside.','I like the layers in this shot. The glass is close, the vehicles are further away, and the city fades into the cloudy distance.','It feels like a small moment from a long journey. Sometimes the view right in front of us is enough for a story.']},
+  {title:'Finding stories in stone',tag:'HERITAGE · FIELD NOTE',image:'public/photos/photo-32.jpg',body:['The stone columns stood out to me in this frame. Their curved edges lead the eye towards the courtyard beyond.','I chose black and white to keep the focus on the shapes, shadows and old textures. The darker column gives the scene a sense of depth.','I like how the photograph leaves a little space to explore. There is always another detail to notice in these old structures.']}
+];
+const lessons = [
+  ['Rule of thirds','Imagine a 3 × 3 grid. Place your main subject near an intersection, then compare it with a centred version. Choose the framing that tells the story best.'],
+  ['Leading lines','Use roads, rails or shadows to guide attention towards your subject. Check the corners for distracting lines that pull the eye away.'],
+  ['Light and direction','Side light reveals texture, backlight creates silhouettes and soft light reduces harsh shadows. Photograph the same object from three directions.'],
+  ['Exposure and highlights','Tap to focus and expose. If bright areas turn white, reduce exposure a little. Review the image at full size before moving on.'],
+  ['Depth and framing','Include a foreground, subject and background where possible. A doorway or a branch can frame the scene and create depth.'],
+  ['Mobile focal lengths','Try wide, main and telephoto views where available. Move your feet to compare perspective and avoid excessive digital zoom.'],
+  ['Focus and stability','Tap your subject to focus, brace your hands and use a short burst for movement. Check that the intended detail is sharp.'],
+  ['Colour and editing','Adjust white balance, brightness and contrast gently. Keep skin tones and natural colours believable, and compare the edit with the original.'],
+  ['Visual storytelling','Build a small sequence with a wide establishing frame, a medium view and a detail. Arrange them to suggest a beginning, middle and end.'],
+  ['Photo ethics','Ask permission for close portraits, respect private spaces and local rules, and avoid disturbing wildlife for a shot.']
+];
+const $ = s => document.querySelector(s);
+const compactGallery=matchMedia('(max-width: 760px)');
+const stage = $('.gallery-stage'), rail = $('.gallery-scroll'), gallery = $('.gallery');
+const portraitFrames=frames.filter(f=>!f.wide);
+let selected = portraitFrames.slice(), position = 0, target = 0, active = 0, dragging = false, suppressClick = false, downX = 0, startY = 0, pointerId = null, travel = 1;
+const viewer = $('#viewer'), content = $('#viewer-content');
+const videoFiles=['grassland','valley','sunset-ready','colour-ready','train-ready','green-ready','heritage-ready','motion-ready'];
+function videoFor(f){if(f.file)return 'public/videos/'+f.file+'.mp4';const i=frames.indexOf(f);return i>=0&&i<videoFiles.length?'public/videos/'+videoFiles[i]+(f.wide?'-wide':'')+'.mp4':null}
+function openViewer(html) { content.innerHTML = html; if (!viewer.open) viewer.showModal(); }
+function openFrame(i) {
+  openMedia(selected[i]);
+}
+function openMedia(f){
+  if(!f)return;
+  const video=videoFor(f);
+  const media=video?'<video class="viewer-video" controls autoplay playsinline src="'+video+'" poster="'+f.image+'"></video>':'<img src="'+f.image+'" alt="'+f.title+'">';
+  openViewer(media+'<div class="viewer-copy"><h3>'+f.title+'</h3><p>'+f.caption+'</p><a href="'+f.url+'" target="_blank" rel="noopener">View original Instagram post ↗</a></div>');
+  content.querySelector('video')?.play().catch(()=>{});
+}
+viewer.addEventListener('close',()=>{content.querySelectorAll('video').forEach(v=>v.pause());content.innerHTML='';syncVideos()});
+$('.close-dialog').addEventListener('click',()=>viewer.close());
+viewer.addEventListener('click',e=>{if(e.target===viewer) viewer.close()});
+const menu=$('.menu-button'), nav=$('#navigation');
+function closeMenu(){menu.setAttribute('aria-expanded','false');nav.hidden=true}
+menu.addEventListener('click',()=>{const open=nav.hidden;nav.hidden=!open;menu.setAttribute('aria-expanded',String(open))});
+nav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+document.addEventListener('click',e=>{if(!e.target.closest('.site-header'))closeMenu()});
+const categories=['All frames','Nature','Street','Heritage','Mobile studies'];
+$('.filters').innerHTML=categories.map((c,i)=>'<button type="button" aria-pressed="'+(i===0)+'">'+c+'</button>').join('');
+function measure(){
+  travel=Math.max(1,(selected.length-1)*Math.max(150,innerHeight*.62));
+  rail.style.setProperty('--travel',travel+'px');
+}
+function buildFrames(){
+  gallery.querySelectorAll('video').forEach(v=>v.pause());
+  gallery.innerHTML=selected.map((f,i)=>{
+    const video=videoFor(f);
+    const preview=video?video.replace('public/videos/','public/videos/previews/'):null;
+    const media=video?'<video muted playsinline loop preload="none" poster="'+f.image+'" src="'+preview+'"></video>':'<img draggable="false" src="'+f.image+'" alt="" />';
+    return '<button type="button" class="gallery-frame" data-frame="'+i+'" aria-label="View '+f.title+'">'+media+'<span class="frame-overlay"><span class="frame-type">'+(video?'▶  REEL PREVIEW':'PHOTO')+'</span><strong>'+f.title+'</strong><span>'+(video?'Play full video ↗':'Open photo ↗')+'</span></span></button>';
+  }).join('');
+  gallery.querySelectorAll('video').forEach(v=>{
+    v.muted=true;
+    v.addEventListener('timeupdate',()=>{if(v.currentTime>=Math.min(5,Number.isFinite(v.duration)?v.duration:5))v.currentTime=0});
+  });
+  $('#frame-count').textContent=selected.length+' FRAMES';
+  gallery.scrollLeft=0; measure(); position=target=active=0; paint();
+}
+let galleryVisible=false;
+function syncVideos(){
+  gallery.querySelectorAll('video').forEach((v,i)=>{
+    const play=galleryVisible&&!viewer.open&&Math.abs(i-position)<1.15&&!reduce.matches;
+    if(play&&v.paused)v.play().catch(()=>{});
+    else if(!play&&!v.paused)v.pause();
+  });
+}
+new IntersectionObserver(entries=>{galleryVisible=entries[0].isIntersecting;syncVideos()},{threshold:.1}).observe(stage);
+function goTo(i){
+  i=Math.max(0,Math.min(selected.length-1,i));
+  if(compactGallery.matches){
+    const card=gallery.children[i];
+    if(card)gallery.scrollTo({left:card.offsetLeft-gallery.children[0].offsetLeft,behavior:reduce.matches?'instant':'smooth'});
+    return;
+  }
+  const top=rail.getBoundingClientRect().top+scrollY;
+  window.scrollTo({top:top+(selected.length>1?i/(selected.length-1)*travel:0),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+$('.filters').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  selected=b.textContent==='All frames'?portraitFrames.slice():portraitFrames.filter(f=>f.category===b.textContent);
+  buildFrames();
+});
+function paint(){
+  const width=stage.clientWidth, step=width*(width<760?.69:.38);
+  const nodes=gallery.children;
+  for(let i=0;i<nodes.length;i++){
+    const d=i-position, el=nodes[i], distance=Math.abs(d);
+    el.style.transform='translate(-50%, -50%) translateX('+d*step+'px) rotate('+(-Math.sign(d)*Math.min(distance,1)*10)+'deg) scale('+(1-Math.min(distance,1)*.08)+')';
+    el.style.opacity=distance>2.2?'0':String(1-Math.min(distance,1)*.12);
+    el.style.visibility=distance>2.3?'hidden':'visible';
+    el.style.zIndex=String(10-Math.round(distance*3));
+    el.tabIndex=i===Math.round(position)?0:-1;
+    el.classList.toggle('active',i===Math.round(position));
+  }
+  active=Math.max(0,Math.min(selected.length-1,Math.round(position)));
+  syncVideos();
+  const f=selected[active]; if(!f)return;
+  if($('#active-title').textContent!==f.title){
+    $('#active-title').textContent=f.title;$('#active-caption').textContent=f.caption;
+    if(!reduce.matches)$('#active-title').animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'translateY(0)'}],{duration:350,easing:'ease-out'});
+    $('#active-index').textContent=String(active+1).padStart(2,'0')+' / '+String(selected.length).padStart(2,'0');
+  }
+  $('#prev-frame').disabled=active===0;$('#next-frame').disabled=active===selected.length-1;
+}
+$('#prev-frame').addEventListener('click',()=>goTo(active-1));
+$('#next-frame').addEventListener('click',()=>goTo(active+1));
+stage.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();goTo(active+(e.key==='ArrowRight'?1:-1))}
+});
+stage.addEventListener('click',e=>{
+  if(suppressClick){e.preventDefault();e.stopPropagation();suppressClick=false;return}
+  const f=e.target.closest('[data-frame]');if(f){const i=Number(f.dataset.frame);if(i===active)openFrame(i);else goTo(i)}
+});
+stage.addEventListener('pointerdown',e=>{
+  if(compactGallery.matches)return;
+  if(e.target.closest('.gallery-controls')||e.button!==0)return;
+  downX=e.clientX;startY=scrollY;pointerId=e.pointerId;dragging=false;suppressClick=false;
+});
+stage.addEventListener('pointermove',e=>{
+  if(pointerId!==e.pointerId)return;
+  const dx=e.clientX-downX;
+  if(!dragging&&Math.abs(dx)>8){dragging=true;suppressClick=true;stage.classList.add('dragging');stage.setPointerCapture(e.pointerId)}
+  if(dragging){
+    const perFrame=Math.max(150,innerHeight*.62);
+    const pixels=stage.clientWidth*(stage.clientWidth<760?.69:.38);
+    window.scrollTo({top:startY-dx/pixels*perFrame,behavior:'instant'});
+  }
+});
+function endDrag(e){
+  if(pointerId!==e.pointerId)return;
+  if(dragging&&e.type==='pointerup'){
+    const top=rail.getBoundingClientRect().top+scrollY;
+    const current=Math.max(0,Math.min(selected.length-1,(scrollY-top)/travel*(selected.length-1)));
+    const start=Math.max(0,Math.min(selected.length-1,(startY-top)/travel*(selected.length-1)));
+    let index=Math.round(current);
+    if(index===Math.round(start)&&Math.abs(e.clientX-downX)>35)index+=Math.sign(downX-e.clientX);
+    goTo(index);
+  }
+  pointerId=null;dragging=false;stage.classList.remove('dragging');
+  if(suppressClick)setTimeout(()=>{suppressClick=false},100);
+}
+stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+$('#articles').innerHTML=articles.map((a,i)=>'<button class="article reveal" data-article="'+i+'"><img src="'+a.image+'" alt=""><span class="tag">'+a.tag+'</span><h3>'+a.title+'</h3><span class="text-link">Read story ↗</span></button>').join('');
+$('#articles').addEventListener('click',e=>{
+  const b=e.target.closest('[data-article]');if(!b)return;const a=articles[Number(b.dataset.article)];
+  openViewer('<img src="'+a.image+'" alt=""><div class="viewer-copy"><span class="tag">'+a.tag+'</span><h3>'+a.title+'</h3>'+a.body.map(p=>'<p>'+p+'</p>').join('')+'</div>');
+});
+$('#lessons').innerHTML=lessons.map(([title,body],i)=>'<details><summary><span>'+String(i+1).padStart(2,'0')+'</span>'+title+'</summary><p>'+body+'</p></details>').join('');
+$('#year').textContent=new Date().getFullYear();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+if(!reduce.matches){
+  document.documentElement.classList.add('js-motion');
+  const observer=new IntersectionObserver(entries=>entries.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visible');observer.unobserve(x.target)}}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(x=>observer.observe(x));
+}
+const manifesto=$('.manifesto'), inner=$('.manifesto-inner'), heroImage=$('.hero-image');
+let scheduled=false;
+function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(tick)}}
+function tick(){
+  scheduled=false;
+  const pr=$('.process-track').getBoundingClientRect();
+  const lp=Math.max(0,Math.min(1,(-pr.top+innerHeight*.32)/Math.max(1,pr.height)));
+  $('.lens-art').style.setProperty('--lens-angle',(lp*210)+'deg');
+  const step=Math.min(3,Math.floor(lp*4));
+  document.querySelectorAll('.steps article').forEach((el,i)=>el.classList.toggle('current',i===step));
+  $('#lens-step').textContent=String(step+1).padStart(2,'0')+' / 04';
+  const rect=rail.getBoundingClientRect();
+  if(!compactGallery.matches&&rect.bottom>0&&rect.top<innerHeight){
+    target=selected.length>1?Math.max(0,Math.min(selected.length-1,-rect.top/travel*(selected.length-1))):0;
+    position=reduce.matches?target:position+(target-position)*.16;
+    if(Math.abs(target-position)<.001)position=target;
+    paint();
+    if(position!==target)schedule();
+  }
+  if(!reduce.matches){
+    const y=scrollY;
+    if(y<innerHeight)heroImage.style.setProperty('--hero-scroll',y*.12+'px');
+    const m=manifesto.getBoundingClientRect(), p=Math.max(0,Math.min(1,-m.top/Math.max(1,m.height-innerHeight)));
+    const split=Math.min(1,p*3);
+    inner.style.setProperty('--split-progress',split);
+    inner.style.setProperty('--manifesto-opacity',Math.min(1,p*5));
+  }
+}
+window.addEventListener('scroll',schedule,{passive:true});
+window.addEventListener('resize',()=>{measure();schedule()});
+gallery.addEventListener('scroll',()=>{
+  if(!compactGallery.matches||!gallery.children.length)return;
+  const step=gallery.children.length>1?gallery.children[1].offsetLeft-gallery.children[0].offsetLeft:1;
+  position=target=Math.max(0,Math.min(selected.length-1,gallery.scrollLeft/Math.max(1,step)));
+  paint();
+},{passive:true});
+compactGallery.addEventListener('change',()=>{position=target=active=0;gallery.scrollLeft=0;paint();schedule()});
+buildFrames();schedule();
+
+const wideGrid=$('#wide-grid');
+const wideFrames=[...frames.filter(f=>f.wide),{
+  title:'The Art of Hoysala Dynasty',category:'Heritage',
+  caption:'A journey through the intricate temple architecture of Belur, Karnataka.',
+  url:'https://www.instagram.com/lens_inpocket/reel/DY5BOJhzFxQ/',
+  image:'public/images/hoysala-still.jpg',file:'hoysala-wide',wide:true
+}];
+wideGrid.innerHTML=wideFrames.map((f,i)=>{
+  const preview=videoFor(f).replace('public/videos/','public/videos/previews/');
+  return '<button class="wide-card" data-wide="'+i+'" type="button"><video muted loop playsinline preload="none" poster="'+f.image+'" src="'+preview+'"></video><span class="frame-overlay"><span class="frame-type">▶ WIDE REEL</span><strong>'+f.title+'</strong><span>Play full video ↗</span></span></button>';
+}).join('');
+const wideObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  const v=entry.target.querySelector('video');
+  if(entry.isIntersecting&&!reduce.matches){v.muted=true;v.play().catch(()=>{})}else v.pause();
+}),{threshold:.3});
+wideGrid.querySelectorAll('.wide-card').forEach(card=>wideObserver.observe(card));
+wideGrid.addEventListener('click',e=>{const card=e.target.closest('[data-wide]');if(card)openMedia(wideFrames[Number(card.dataset.wide)])});
+
+const scenes=[...document.querySelectorAll('.feature-scene')];
+function moveScenes(){
+  if(reduce.matches)return;
+  scenes.forEach(scene=>{
+    const rect=scene.getBoundingClientRect();
+    if(rect.bottom<0||rect.top>innerHeight)return;
+    const p=Math.max(-1,Math.min(1,(rect.top+rect.height/2-innerHeight/2)/innerHeight));
+    scene.querySelector('img').style.transform='translateY('+(-p*5)+'%) scale(1.12)';
+  });
+}
+window.addEventListener('scroll',moveScenes,{passive:true});
+window.addEventListener('resize',moveScenes);
+moveScenes();
+
+const photos=window.POCKET_PHOTOS||[];
+let archiveMode='All', archiveLimit=12, archiveSelection=[], archiveIndex=0;
+const archiveGrid=$('#archive-grid'), archiveFilters=$('.archive-filters'), morePhotos=$('.archive-more');
+const orientations=['All','Nature','Street','Architecture','People'];
+function renderArchive(){
+  archiveSelection=photos.filter(p=>archiveMode==='All'||p.category===archiveMode);
+  archiveFilters.innerHTML=orientations.map(x=>'<button type="button" aria-pressed="'+(x===archiveMode)+'" data-mode="'+x+'">'+x+'</button>').join('');
+  archiveGrid.innerHTML=archiveSelection.slice(0,archiveLimit).map((p,i)=>{
+    const n=photos.indexOf(p)+1;
+    return '<button class="archive-card" type="button" data-photo="'+i+'" aria-label="Open '+p.title+'"><img loading="lazy" decoding="async" src="'+p.file+'" width="'+p.width+'" height="'+p.height+'" alt="'+p.caption+'"><span><small>'+p.category+' · '+String(n).padStart(2,'0')+'</small><strong>'+p.title+'</strong><i>↗</i></span></button>';
+  }).join('');
+  morePhotos.hidden=archiveLimit>=archiveSelection.length;
+}
+function openArchive(i){
+  const p=archiveSelection[i];if(!p)return;
+  archiveIndex=i;
+  const n=photos.indexOf(p)+1;
+  openViewer('<img class="archive-full" src="'+p.file+'" alt="'+p.caption+'"><div class="viewer-copy"><span class="tag">'+p.category+'</span><h3>'+p.title+'</h3><p>'+p.caption+'</p><div class="archive-nav"><button type="button" data-archive-prev '+(i===0?'disabled':'')+'>← Previous</button><span>'+(i+1)+' / '+archiveSelection.length+'</span><button type="button" data-archive-next '+(i===archiveSelection.length-1?'disabled':'')+'>Next →</button></div></div>');
+}
+archiveFilters.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){archiveMode=b.dataset.mode;archiveLimit=12;renderArchive()}});
+archiveGrid.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(b)openArchive(Number(b.dataset.photo))});
+morePhotos.addEventListener('click',()=>{archiveLimit+=12;renderArchive()});
+content.addEventListener('click',e=>{
+  if(e.target.closest('[data-archive-prev]'))openArchive(archiveIndex-1);
+  if(e.target.closest('[data-archive-next]'))openArchive(archiveIndex+1);
+});
+viewer.addEventListener('keydown',e=>{
+  if(!content.querySelector('.archive-full'))return;
+  if(e.key==='ArrowLeft'&&archiveIndex>0)openArchive(archiveIndex-1);
+  if(e.key==='ArrowRight'&&archiveIndex<archiveSelection.length-1)openArchive(archiveIndex+1);
+});
+renderArchive();

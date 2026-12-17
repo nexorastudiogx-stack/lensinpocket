@@ -1,0 +1,56 @@
+:root{--ink:#17343e;--forest:#183843;--paper:#dceae4;--cream:#f5e8cd;--rust:#356f70;--muted:#38565a;--accent:#a5d5c6}
+.hero{background:#183843;color:var(--cream)}
+.hero-shade{
+  background:linear-gradient(90deg,rgba(17,42,51,.73),rgba(25,64,68,.22) 52%,transparent 80%),
+    linear-gradient(0deg,rgba(15,37,46,.9),rgba(25,54,60,.15) 52%,rgba(26,48,56,.35)),
+    linear-gradient(145deg,rgba(72,154,151,.2),transparent 42%,rgba(198,153,99,.18));
+}
+.hero .hero-content h1 em{color:#c3e4d3}
+.hero .round-link{background:#e3eedc;color:#17343e}
+.hero .round-link span{background:#285860;color:#f5e8cd}
+.hero .eyebrow.light,.hero p,.hero-index,.device-label{color:#f5e8cd}
+.manifesto{background:radial-gradient(ellipse at 95% 12%,#aad3c8,transparent 44%),radial-gradient(ellipse at 0% 100%,#e9d9b7,transparent 45%),#dceae4}
+.manifesto h2{color:#17343e}
+.manifesto h2 em,.section-heading h2 em,.learn-intro h2 em{color:#356f70}
+.manifesto-print,.viewer-copy,dialog{background:#f5e8cd;color:#17343e}
+.manifesto-print::after{background:#82b9acaa}
+.manifesto-print figcaption,.manifesto-print figcaption b{color:#356f70}
+.ticker b,.steps article span{color:#a5d5c6}
+.process p,.footer p{color:#d2e4dd}
+.process .eyebrow.light{color:#a5d5c6}
+.filters button,.archive-filters button,.archive-more,.archive-nav button,.outline-link{border-color:#68938b}
+.archive-more,.archive-filters button[aria-pressed=true]{background:#17343e;color:#f5e8cd;border-color:#17343e}
+.journal,.learn{background-image:radial-gradient(#356f7033 1px,transparent 1px)}
+.photo-stamp,.contact-pill,.menu-button,.site-header .brand,.ticker{background:#356f70;color:#f5e8cd}
+.gallery-frame,.wide-card,.gallery-frame.landscape img,#viewer-content img{background-color:#183843}
+dialog::backdrop{background:#102b37df}
+@media(max-width:760px){
+  .hero-shade{background:linear-gradient(0deg,rgba(16,39,48,.94),rgba(20,52,59,.69) 29%,rgba(24,48,54,.05) 70%,rgba(25,48,54,.32)),linear-gradient(145deg,rgba(55,139,139,.2),transparent 45%,rgba(186,147,99,.17))}
+}
+/* Keep the photograph natural while preserving text contrast. */
+.hero-shade{background:linear-gradient(90deg,rgba(22,34,31,.64),transparent 72%),linear-gradient(0deg,rgba(21,30,26,.82),transparent 55%)}
+.hero .hero-title-lockup h1{font-size:clamp(95px,13vw,220px)}
+.device-feature{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.device-feature .device-phone{display:block;width:auto;height:clamp(240px,29vw,430px);max-width:75%;object-fit:contain;filter:drop-shadow(0 15px 15px #17343e38)}
+.device-feature figcaption{display:flex;flex-direction:column;align-items:center;gap:5px;color:#17343e}
+.device-feature figcaption strong{font:400 clamp(30px,4vw,58px)/1 'Bebas Neue',Impact,sans-serif;text-transform:uppercase}
+.device-feature figcaption span{display:flex;align-items:center;gap:7px;font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.device-feature figcaption img{width:25px;height:25px;object-fit:contain}
+.process{background:#dceae4;color:#17343e}
+.process p,.process .eyebrow.light,.process .steps article span{color:#38565a}
+.process .steps article{opacity:1}
+.process-note{max-width:390px;text-align:center}
+.process-note strong{font:400 clamp(28px,3vw,46px)/1 'Bebas Neue',Impact,sans-serif;text-transform:uppercase}
+.process-note p{font-size:clamp(15px,1.3vw,20px);line-height:1.5;margin:8px 0}
+@media(max-width:760px){
+  .hero-shade{background:linear-gradient(0deg,rgba(21,30,26,.86),rgba(21,30,26,.43) 36%,transparent 78%)}
+  .hero .hero-title-lockup h1{font-size:clamp(76px,22vw,145px)}
+  .device-feature .device-phone{height:260px}
+}
+
+/* Keep the complete rear view and its caption in separate layout rows. */
+.manifesto .device-feature{min-width:0;padding:20px 12px;gap:18px;overflow:visible}
+.manifesto .device-feature .device-phone{width:auto;height:clamp(240px,29vw,430px);max-width:75%;max-height:none;object-fit:contain;flex:none}
+.manifesto .device-feature figcaption{position:static;display:flex;flex-direction:column;align-items:center;gap:8px}
+.manifesto .device-feature figcaption span{position:static;top:auto;left:auto;transform:none;white-space:normal;font:700 11px/1.3 var(--sans);letter-spacing:.08em;display:flex;align-items:center;gap:7px}
+@media(max-width:760px){.manifesto .device-feature .device-phone{height:260px}}
