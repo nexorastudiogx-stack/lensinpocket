@@ -216,7 +216,7 @@ compactGallery.addEventListener('change',()=>{position=target=active=0;gallery.s
 buildFrames();schedule();
 
 const wideGrid=$('#wide-grid');
-const wideFrames=[...frames.filter(f=>f.wide),{title:'Honey Bee · Small World',category:'Nature',caption:'A honey bee visits a bright flower in this close-up macro film.',url:'https://www.instagram.com/reel/DWAqpvAiR66/',image:'public/featured/honey-bee.jpg',file:'honey-bee',wide:true},{
+const wideFrames=[...frames.filter(f=>f.wide),{
   title:'The Art of Hoysala Dynasty',category:'Heritage',
   caption:'A journey through the intricate temple architecture of Belur, Karnataka.',
   url:'https://www.instagram.com/lens_inpocket/reel/DY5BOJhzFxQ/',
@@ -224,7 +224,7 @@ const wideFrames=[...frames.filter(f=>f.wide),{title:'Honey Bee · Small World',
 }];
 wideGrid.innerHTML=wideFrames.map((f,i)=>{
   const preview=videoFor(f).replace('public/videos/','public/videos/previews/');
-  return '<button class="wide-card '+(f.file==='honey-bee'?'honey-card':'')+'" data-wide="'+i+'" type="button"><video muted loop playsinline preload="none" poster="'+f.image+'" src="'+preview+'"></video><span class="frame-overlay"><span class="frame-type">▶ WIDE REEL</span><strong>'+f.title+'</strong><span>Play full video ↗</span></span></button>';
+  return '<button class="wide-card" data-wide="'+i+'" type="button"><video muted loop playsinline preload="none" poster="'+f.image+'" src="'+preview+'"></video><span class="frame-overlay"><span class="frame-type">▶ WIDE REEL</span><strong>'+f.title+'</strong><span>Play full video ↗</span></span></button>';
 }).join('');
 const wideObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
   const v=entry.target.querySelector('video');
@@ -493,10 +493,27 @@ renderArchive();
 })();
 
 (()=>{
+  let animation=0;
   function top(){
-    window.scrollTo({top:0,left:0,behavior:'instant'});
-    document.documentElement.scrollTop=0;document.body.scrollTop=0;
+    cancelAnimationFrame(animation);
+    const start=window.scrollY;
+    if(reduce.matches||start<2){window.scrollTo({top:0,left:0,behavior:'instant'});return}
+    const duration=Math.min(1600,Math.max(650,Math.sqrt(start)*13));
+    let began=0;
+    function step(time){
+      if(!began)began=time;
+      const p=Math.min(1,(time-began)/duration);
+      const ease=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+      window.scrollTo({top:Math.round(start*(1-ease)),left:0,behavior:'instant'});
+      if(p<1)animation=requestAnimationFrame(step);
+      else animation=0;
+    }
+    animation=requestAnimationFrame(step);
   }
+  const cancel=()=>{if(animation){cancelAnimationFrame(animation);animation=0}};
+  window.addEventListener('wheel',cancel,{passive:true});
+  window.addEventListener('touchstart',cancel,{passive:true});
+  window.addEventListener('keydown',cancel); 
   document.addEventListener('click',e=>{
     const link=e.target.closest('a[href="#top"]');if(!link)return;
     e.preventDefault();top();
@@ -517,4 +534,47 @@ renderArchive();
   }
   grid.addEventListener('click',e=>{const b=e.target.closest('[data-portrait]');if(b)open(+b.dataset.portrait)});
   content.addEventListener('click',e=>{if(e.target.closest('[data-portrait-prev]'))open(current-1);if(e.target.closest('[data-portrait-next]'))open(current+1)});
+})();
+
+;
+// Enter transitions for editorial sections and a lightweight reading progress bar.
+(()=>{
+  const progress=document.createElement('div');
+  progress.className='page-progress';progress.setAttribute('aria-hidden','true');document.body.append(progress);
+  let pending=false;
+  function update(){
+    pending=false;
+    const range=document.documentElement.scrollHeight-innerHeight;
+    progress.style.transform='scaleX('+(range>0?Math.min(1,Math.max(0,scrollY/range)):0)+')';
+  }
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(update)}}
+  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);update();
+  if(reduce.matches||!('IntersectionObserver' in window))return;
+  const elements=document.querySelectorAll('.section-heading,.mono-heading,.portrait-heading,.mono-card,.portrait-card,.wide-card,.see-frame');
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add('entered');observer.unobserve(entry.target)}
+  }),{threshold:.08,rootMargin:'0px 0px -3% 0px'});
+  elements.forEach(el=>{el.classList.add('scroll-enter');observer.observe(el)});
+  document.documentElement.classList.add('scroll-ready');
+})();
+;
+// Share the canonical portfolio URL from the web or Android app.
+(()=>{
+  const button=document.querySelector('.share-portfolio'),status=document.querySelector('.share-status');
+  if(!button||!status)return;
+  const url='https://lensinpocket.vercel.app/';
+  button.addEventListener('click',async()=>{
+    status.textContent='';
+    if(window.LensNative&&typeof window.LensNative.sharePortfolio==='function'){
+      window.LensNative.sharePortfolio();return;
+    }
+    if(navigator.share){
+      try{await navigator.share({title:'Lens in Pocket',url});return}
+      catch(e){if(e.name==='AbortError')return}
+    }
+    try{await navigator.clipboard.writeText(url);status.textContent='Portfolio link copied.';return}
+    catch{}
+    const field=document.createElement('input');field.value=url;field.readOnly=true;field.className='share-link-field';field.setAttribute('aria-label','Portfolio link');
+    status.replaceChildren(document.createTextNode('Copy this link: '),field);field.focus();field.select();
+  });
 })();
