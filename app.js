@@ -10,7 +10,7 @@ const frames = [
   ['Sun Through the Clouds','Mobile studies','A bright sun finds a gap in heavy, textured clouds.','p/DZuxSQApreP'],
   ['Rain on the Road','Street','A city road seen through a rain-darkened window.','p/DZhknAnsqTV'],
   ['Carved Guardians','Heritage','Sculpted figures and ornament fill the upper levels of a temple.','p/DZFa7rlDMXL'],
-  ['Temple Tank Reflections','Heritage','Still water mirrors the buildings surrounding a temple tank.','p/DZDam2ak4Bv']
+  ['Pond Inside Udupi Sri Krishna Temple','Heritage','The pond inside Udupi Sri Krishna Temple reflects the surrounding buildings.','p/DZDam2ak4Bv']
 ].map(([title, category, caption, post], i) => ({title, category, caption, url:'https://www.instagram.com/lens_inpocket/'+post+'/', image:i<8?'public/images/reel-still-'+i+'.jpg':'public/photos/photo-'+String([3,1,20,31][i-8]).padStart(2,'0')+'.jpg',wide:i>=2&&i<=6}));
 const articles = [
   {title:'Evening at Udupi Sri Krishna Temple',tag:'LIGHT STUDY · FIELD NOTE',image:'public/photos/photo-11.jpg',body:['I love how the evening light changes a place. At Udupi Sri Krishna Temple, the warm glow falls across the buildings while the sky slowly turns blue.','The temple surroundings were lively, but the light caught my eye first. I wanted to keep both the people and the quiet sky in the same photo.','The best part was how quickly the scene changed. A few minutes later, the colours would have looked completely different.']},
@@ -216,7 +216,7 @@ compactGallery.addEventListener('change',()=>{position=target=active=0;gallery.s
 buildFrames();schedule();
 
 const wideGrid=$('#wide-grid');
-const wideFrames=[...frames.filter(f=>f.wide),{
+const wideFrames=[...frames.filter(f=>f.wide),{title:'Honey Bee · Small World',category:'Nature',caption:'A honey bee visits a bright flower in this close-up macro film.',url:'https://www.instagram.com/reel/DWAqpvAiR66/',image:'public/featured/honey-bee.jpg',file:'honey-bee',wide:true},{
   title:'The Art of Hoysala Dynasty',category:'Heritage',
   caption:'A journey through the intricate temple architecture of Belur, Karnataka.',
   url:'https://www.instagram.com/lens_inpocket/reel/DY5BOJhzFxQ/',
@@ -224,7 +224,7 @@ const wideFrames=[...frames.filter(f=>f.wide),{
 }];
 wideGrid.innerHTML=wideFrames.map((f,i)=>{
   const preview=videoFor(f).replace('public/videos/','public/videos/previews/');
-  return '<button class="wide-card" data-wide="'+i+'" type="button"><video muted loop playsinline preload="none" poster="'+f.image+'" src="'+preview+'"></video><span class="frame-overlay"><span class="frame-type">▶ WIDE REEL</span><strong>'+f.title+'</strong><span>Play full video ↗</span></span></button>';
+  return '<button class="wide-card '+(f.file==='honey-bee'?'honey-card':'')+'" data-wide="'+i+'" type="button"><video muted loop playsinline preload="none" poster="'+f.image+'" src="'+preview+'"></video><span class="frame-overlay"><span class="frame-type">▶ WIDE REEL</span><strong>'+f.title+'</strong><span>Play full video ↗</span></span></button>';
 }).join('');
 const wideObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
   const v=entry.target.querySelector('video');
@@ -454,50 +454,67 @@ renderArchive();
   render();
 })();
 ;
-// The opening product scene stays intact, followed by the selected photographs.
+
+;
+// Shuffle the photographs every ten seconds while the page is visible.
 (()=>{
-  const hero=document.querySelector('.hero'),stage=hero?.querySelector('.hero-image');
-  if(!stage)return;
-  const sources=['public/photos/photo-39.jpg','public/photos/photo-37.jpg','public/photos/photo-36.jpg','public/photos/photo-45.jpg','public/photos/photo-44.jpg'];
-  const labels=['Xiaomi 15','Castle in warm stone','Green sprig','Yellow flowers','Sunlight across the shore','Boats at sunrise'];
-  const layers=sources.map(src=>{
-    const el=document.createElement('div');el.className='hero-photo-slide';el.setAttribute('aria-hidden','true');stage.append(el);return el;
-  });
-  const controls=document.createElement('div');controls.className='hero-slide-controls';controls.setAttribute('aria-label','Hero slideshow');
-  controls.innerHTML=labels.map((s,i)=>'<button type="button" data-slide="'+i+'" aria-label="Show '+s+'"></button>').join('')+'<button class="hero-slide-pause" type="button" aria-label="Pause slideshow">Ⅱ</button>';
-  hero.append(controls);
-  const dots=[...controls.querySelectorAll('[data-slide]')],pause=controls.querySelector('.hero-slide-pause');
-  let current=0,paused=false,timer=0,request=0;
+  const stage=document.querySelector('.hero .hero-image');if(!stage)return;
+  const sources=['public/photos/photo-39.jpg','public/photos/photo-37.jpg','public/photos/photo-36.jpg','public/photos/photo-45.jpg','public/photos/photo-44.jpg',...Array.from({length:6},(_,i)=>'public/featured/hero-0'+(i+1)+'.jpg')];
+  const layers=sources.map(()=>{const el=document.createElement('div');el.className='hero-photo-slide';el.setAttribute('aria-hidden','true');stage.append(el);return el});
+  let current=-1,queue=[],timer=0,request=0;
   const ready=new Map();
   function load(i){
-    if(i===0)return Promise.resolve();
+    if(i===-1)return Promise.resolve();
     if(!ready.has(i))ready.set(i,new Promise((resolve,reject)=>{
-      const img=new Image();img.onload=()=>{layers[i-1].style.backgroundImage='url("'+sources[i-1]+'")';resolve()};img.onerror=()=>{ready.delete(i);reject()};img.src=sources[i-1];
+      const image=new Image();image.onload=()=>{layers[i].style.backgroundImage='url("'+sources[i]+'")';resolve()};
+      image.onerror=()=>{ready.delete(i);reject()};image.src=sources[i];
     }));
     return ready.get(i);
   }
-  function schedule(){
-    clearTimeout(timer);
-    if(!paused&&!document.hidden)timer=setTimeout(()=>show((current+1)%labels.length),30000);
+  function next(){
+    if(!queue.length){
+      queue=Array.from({length:sources.length},(_,i)=>i).filter(i=>i!==current);
+      for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}
+      queue.push(current);
+    }
+    return queue.shift();
   }
-  async function show(i){
-    const ticket=++request;
+  function schedule(){clearTimeout(timer);if(!document.hidden)timer=setTimeout(advance,10000)}
+  async function advance(){
+    const i=next(),ticket=++request;
     try{await load(i)}catch{schedule();return}
     if(ticket!==request)return;
-    current=i;
-    layers.forEach((el,n)=>el.classList.toggle('is-active',n===i-1));
-    dots.forEach((el,n)=>el.setAttribute('aria-current',n===i?'true':'false'));
-    load((i+1)%labels.length).catch(()=>{});
+    current=i;layers.forEach((el,n)=>el.classList.toggle('is-active',n===i));
+    if(queue.length)load(queue[0]).catch(()=>{});
     schedule();
   }
-  controls.addEventListener('click',e=>{
-    const b=e.target.closest('[data-slide]');
-    if(b){show(+b.dataset.slide);return}
-    if(e.target.closest('.hero-slide-pause')){
-      paused=!paused;pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?'Play slideshow':'Pause slideshow');schedule();
-    }
-  });
   document.addEventListener('visibilitychange',schedule);
-  show(0);
+  schedule();
 })();
 
+(()=>{
+  function top(){
+    window.scrollTo({top:0,left:0,behavior:'instant'});
+    document.documentElement.scrollTop=0;document.body.scrollTop=0;
+  }
+  document.addEventListener('click',e=>{
+    const link=e.target.closest('a[href="#top"]');if(!link)return;
+    e.preventDefault();top();
+    if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+  });
+})();
+
+ ;
+// Portrait stories
+(()=>{
+  const grid=document.querySelector('#portrait-grid');if(!grid)return;
+  const entries=photos.filter(p=>p.file.includes('/portrait-'));
+  grid.innerHTML=entries.map((p,i)=>'<button type="button" class="portrait-card" data-portrait="'+i+'"><img loading="lazy" src="'+p.file+'" width="760" height="1440" alt="'+p.caption+'"><span><small>PORTRAIT 0'+(i+1)+'</small><strong>'+p.title+'</strong><i>↗</i></span></button>').join('');
+  let current=0;
+  function open(i){
+    const p=entries[i];if(!p)return;current=i;
+    openViewer('<img class="mono-full" src="'+p.file+'" alt="'+p.caption+'"><div class="viewer-copy"><span class="tag">Portrait Stories</span><h3>'+p.title+'</h3><p>'+p.caption+'</p><a href="'+p.source+'" target="_blank" rel="noopener">Original Instagram post ↗</a><div class="archive-nav"><button type="button" data-portrait-prev '+(i===0?'disabled':'')+'>← Previous</button><span>'+(i+1)+' / '+entries.length+'</span><button type="button" data-portrait-next '+(i===entries.length-1?'disabled':'')+'>Next →</button></div></div>');
+  }
+  grid.addEventListener('click',e=>{const b=e.target.closest('[data-portrait]');if(b)open(+b.dataset.portrait)});
+  content.addEventListener('click',e=>{if(e.target.closest('[data-portrait-prev]'))open(current-1);if(e.target.closest('[data-portrait-next]'))open(current+1)});
+})();
