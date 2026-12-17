@@ -279,3 +279,62 @@ viewer.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'&&archiveIndex<archiveSelection.length-1)openArchive(archiveIndex+1);
 });
 renderArchive();
+
+;
+// Pull down from the top of the page to fetch the latest portfolio.
+(()=>{
+  if(!('ontouchstart' in window))return;
+  const indicator=document.createElement('div');
+  indicator.className='pull-refresh';
+  indicator.setAttribute('role','status');
+  indicator.setAttribute('aria-live','polite');
+  indicator.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.3-5.7L20 8M20 3v5h-5"/></svg><span>Pull to refresh</span>';
+  document.body.appendChild(indicator);
+  const label=indicator.querySelector('span');
+  let start=null,pulling=false,distance=0,refreshing=false;
+  const reset=()=>{
+    start=null;pulling=false;distance=0;
+    if(!refreshing){
+      indicator.classList.remove('is-pulling','is-ready');
+      indicator.style.removeProperty('--pull');
+      label.textContent='Pull to refresh';
+    }
+  };
+  document.addEventListener('touchstart',e=>{
+    if(refreshing||e.touches.length!==1||window.scrollY>1||
+      document.querySelector('dialog[open], .menu-button[aria-expanded="true"]')||
+      e.target.closest('dialog, .gallery, .gallery-stage, .site-header')){reset();return}
+    const t=e.touches[0];start={x:t.clientX,y:t.clientY};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!start||refreshing)return;
+    if(e.touches.length!==1){reset();return}
+    const t=e.touches[0],dy=t.clientY-start.y,dx=Math.abs(t.clientX-start.x);
+    if(!pulling){
+      if(dy< -8||dx>Math.max(12,dy*.7)){reset();return}
+      if(dy<12||window.scrollY>1)return;
+      pulling=true;
+    }
+    if(e.cancelable)e.preventDefault();
+    distance=Math.max(0,dy);
+    indicator.style.setProperty('--pull',Math.min(1,distance/85));
+    indicator.classList.add('is-pulling');
+    indicator.classList.toggle('is-ready',distance>=85);
+    label.textContent=distance>=85?'Release to refresh':'Pull to refresh';
+  },{passive:false});
+  document.addEventListener('touchend',()=>{
+    if(pulling&&distance>=85&&!refreshing){
+      refreshing=true;
+      indicator.classList.add('is-refreshing');
+      label.textContent='Refreshing…';
+      if('serviceWorker' in navigator&&window.isSecureContext){
+        navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+      }
+      setTimeout(()=>location.reload(),180);
+      return;
+    }
+    reset();
+  },{passive:true});
+  document.addEventListener('touchcancel',reset,{passive:true});
+  window.addEventListener('pageshow',()=>{refreshing=false;indicator.classList.remove('is-refreshing');reset()});
+})();
