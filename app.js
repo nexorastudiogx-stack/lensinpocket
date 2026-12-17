@@ -338,3 +338,78 @@ renderArchive();
   document.addEventListener('touchcancel',reset,{passive:true});
   window.addEventListener('pageshow',()=>{refreshing=false;indicator.classList.remove('is-refreshing');reset()});
 })();
+
+;
+// Manage the full offline collection, including playable films.
+(()=>{
+  const links=document.querySelector('.footer-links');
+  if(!links)return;
+  const panel=document.createElement('section');
+  panel.className='offline-panel';
+  panel.setAttribute('aria-label','Offline portfolio');
+  panel.innerHTML='<div><strong>Offline collection</strong><p class="offline-status" role="status" aria-live="polite">Preparing offline access…</p></div><div class="offline-actions"><button type="button" class="offline-save" disabled>Save for offline</button><button type="button" class="offline-remove" hidden>Remove films</button></div><progress max="100" value="0" hidden aria-label="Offline download progress"></progress>';
+  links.insertAdjacentElement('afterend',panel);
+  const status=panel.querySelector('.offline-status'),save=panel.querySelector('.offline-save');
+  const remove=panel.querySelector('.offline-remove'),progress=panel.querySelector('progress');
+  if(location.protocol==='file:'){
+    status.textContent='The bundled collection is available offline.';
+    save.hidden=true;remove.hidden=true;return;
+  }
+  if(!('serviceWorker' in navigator)||!window.isSecureContext){
+    status.textContent='Offline storage requires a secure browser connection.';
+    save.hidden=true;return;
+  }
+  let worker=null,busy=false;
+  function send(type,onMessage){
+    if(!worker)return;
+    const channel=new MessageChannel();
+    channel.port1.onmessage=e=>{
+      onMessage(e.data);
+      if(e.data.type!=='progress')channel.port1.close();
+    };
+    worker.postMessage({type},[channel.port2]);
+  }
+  function refreshStatus(){
+    send('OFFLINE_STATUS',data=>{
+      if(data.type!=='status')return;
+      const mb=Math.ceil(data.bytes/1048576);
+      save.disabled=Boolean(data.enabled&&data.complete);
+      save.hidden=Boolean(data.enabled&&data.complete);
+      remove.hidden=!data.enabled;
+      status.textContent=data.enabled&&data.complete
+        ?'Full collection and films are saved on this device.'
+        :data.assetsReady
+          ?'Photos and previews are saved. Download full films ('+mb+' MB) for offline playback.'
+          :'Save the full collection and films ('+mb+' MB of films) for offline access.';
+    });
+  }
+  navigator.serviceWorker.ready.then(reg=>{
+    worker=reg.active;
+    if(!worker){status.textContent='Offline storage is not ready yet.';return}
+    save.disabled=false;refreshStatus();
+  }).catch(()=>{status.textContent='Offline storage is unavailable in this browser.'});
+  save.addEventListener('click',()=>{
+    if(busy||!worker)return;
+    busy=true;save.disabled=true;remove.disabled=true;progress.hidden=false;progress.value=0;
+    status.textContent='Saving the collection… keep this page open.';
+    if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
+    send('SAVE_OFFLINE',data=>{
+      if(data.type==='progress'){progress.value=Math.round(data.done/data.total*100);return}
+      busy=false;remove.disabled=false;progress.hidden=true;
+      if(data.type==='complete')refreshStatus();
+      else{save.disabled=false;status.textContent='Download interrupted. Check your connection or storage and try again.'}
+    });
+  });
+  remove.addEventListener('click',()=>{
+    if(busy)return;
+    remove.disabled=true;
+    send('REMOVE_OFFLINE',data=>{
+      remove.disabled=false;
+      if(data.type==='removed')refreshStatus();
+      else status.textContent='Could not remove saved films. Try again.';
+    });
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!busy&&navigator.serviceWorker.controller){worker=navigator.serviceWorker.controller;refreshStatus()}
+  });
+})();
