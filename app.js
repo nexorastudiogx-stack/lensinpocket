@@ -413,3 +413,91 @@ renderArchive();
     if(!busy&&navigator.serviceWorker.controller){worker=navigator.serviceWorker.controller;refreshStatus()}
   });
 })();
+;
+// Leica Monochrome gallery
+(()=>{
+  const items=photos.filter(p=>p.monochrome);
+  const feature=items.find(p=>p.file.endsWith('photo-31.jpg'))||items[0];
+  const ordered=[feature,...items.filter(p=>p!==feature)].filter(Boolean);
+  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const card=(p,i)=>'<button class="mono-card" type="button" data-mono-index="'+i+'"><img loading="lazy" decoding="async" src="'+p.file+'" width="'+p.width+'" height="'+p.height+'" alt="'+escape(p.caption)+'"><span><small>FRAME '+String(i+1).padStart(2,'0')+'</small><strong>'+escape(p.title)+'</strong><i>↗</i></span></button>';
+  const lead=document.querySelector('#mono-feature'),grid=document.querySelector('#mono-grid');
+  if(!lead||!grid||!ordered.length)return;
+  lead.innerHTML='<div class="mono-lead">'+card(ordered[0],0)+'<div class="mono-lead-copy"><small>LEICA MONOCHROME / 01</small><h3>Light, shadow, and detail.</h3><p>Step into the frame. Open any photograph to see it in full.</p></div></div>';
+  grid.innerHTML=ordered.slice(1).map((p,i)=>card(p,i+1)).join('');
+  document.querySelector('#mono-count').textContent=ordered.length+' FRAMES';
+  let current=0;
+  function open(i){
+    const p=ordered[i];if(!p)return;current=i;
+    openViewer('<img class="mono-full" src="'+p.file+'" alt="'+escape(p.caption)+'"><div class="viewer-copy"><span class="tag">Leica Monochrome</span><h3>'+escape(p.title)+'</h3><p>'+escape(p.caption)+'</p>'+(p.source?'<a href="'+p.source+'" target="_blank" rel="noopener">View original on Instagram ↗</a>':'')+'<div class="archive-nav"><button type="button" data-mono-prev '+(i===0?'disabled':'')+'>← Previous</button><span>'+(i+1)+' / '+ordered.length+'</span><button type="button" data-mono-next '+(i===ordered.length-1?'disabled':'')+'>Next →</button></div></div>');
+  }
+  [lead,grid].forEach(el=>el.addEventListener('click',e=>{let b=e.target.closest('[data-mono-index]');if(b)open(+b.dataset.monoIndex)}));
+  content.addEventListener('click',e=>{if(e.target.closest('[data-mono-prev]'))open(current-1);if(e.target.closest('[data-mono-next]'))open(current+1)});
+  viewer.addEventListener('keydown',e=>{if(!content.querySelector('.mono-full'))return;if(e.key==='ArrowLeft')open(current-1);if(e.key==='ArrowRight')open(current+1)});
+})();
+
+;
+// Paired scene and final-frame studies
+(()=>{
+  const pairs=[['1-1','1-2'],['2-1','2-2'],['3-1','3-2'],['4-1','4-3'],['4-2','4-3'],['5-1','5-2']];
+  const host=document.querySelector('#see-pair'),prev=document.querySelector('#see-prev'),next=document.querySelector('#see-next');
+  if(!host)return;
+  let index=0;
+  function render(){
+    host.innerHTML=pairs[index].map((id,i)=>'<button class="see-frame" type="button" data-see-file="'+id+'"><img src="public/see-take/'+id+'.jpg" alt="'+(i?'Marked composition':'Photograph detail')+'"><span><small>STUDY '+String(index+1).padStart(2,'0')+'</small><strong>'+(i?'What I See':'What I Take')+'</strong><i>↗</i></span></button>').join('');
+    document.querySelector('#see-number').textContent=(index+1)+' / '+pairs.length;
+    prev.disabled=index===0;next.disabled=index===pairs.length-1;
+  }
+  prev.addEventListener('click',()=>{if(index>0){index--;render()}});
+  next.addEventListener('click',()=>{if(index<pairs.length-1){index++;render()}});
+  host.addEventListener('click',e=>{const b=e.target.closest('[data-see-file]');if(b)openViewer('<img class="mono-full" src="public/see-take/'+b.dataset.seeFile+'.jpg" alt="Photography composition study"><div class="viewer-copy"><h3>What I See / What I Take</h3><p>Study '+(index+1)+'</p></div>')});
+  render();
+})();
+;
+// The opening product scene stays intact, followed by the selected photographs.
+(()=>{
+  const hero=document.querySelector('.hero'),stage=hero?.querySelector('.hero-image');
+  if(!stage)return;
+  const sources=['public/photos/photo-39.jpg','public/photos/photo-37.jpg','public/photos/photo-36.jpg','public/photos/photo-45.jpg','public/photos/photo-44.jpg'];
+  const labels=['Xiaomi 15','Castle in warm stone','Green sprig','Yellow flowers','Sunlight across the shore','Boats at sunrise'];
+  const layers=sources.map(src=>{
+    const el=document.createElement('div');el.className='hero-photo-slide';el.setAttribute('aria-hidden','true');stage.append(el);return el;
+  });
+  const controls=document.createElement('div');controls.className='hero-slide-controls';controls.setAttribute('aria-label','Hero slideshow');
+  controls.innerHTML=labels.map((s,i)=>'<button type="button" data-slide="'+i+'" aria-label="Show '+s+'"></button>').join('')+'<button class="hero-slide-pause" type="button" aria-label="Pause slideshow">Ⅱ</button>';
+  hero.append(controls);
+  const dots=[...controls.querySelectorAll('[data-slide]')],pause=controls.querySelector('.hero-slide-pause');
+  let current=0,paused=false,timer=0,request=0;
+  const ready=new Map();
+  function load(i){
+    if(i===0)return Promise.resolve();
+    if(!ready.has(i))ready.set(i,new Promise((resolve,reject)=>{
+      const img=new Image();img.onload=()=>{layers[i-1].style.backgroundImage='url("'+sources[i-1]+'")';resolve()};img.onerror=()=>{ready.delete(i);reject()};img.src=sources[i-1];
+    }));
+    return ready.get(i);
+  }
+  function schedule(){
+    clearTimeout(timer);
+    if(!paused&&!document.hidden)timer=setTimeout(()=>show((current+1)%labels.length),30000);
+  }
+  async function show(i){
+    const ticket=++request;
+    try{await load(i)}catch{schedule();return}
+    if(ticket!==request)return;
+    current=i;
+    layers.forEach((el,n)=>el.classList.toggle('is-active',n===i-1));
+    dots.forEach((el,n)=>el.setAttribute('aria-current',n===i?'true':'false'));
+    load((i+1)%labels.length).catch(()=>{});
+    schedule();
+  }
+  controls.addEventListener('click',e=>{
+    const b=e.target.closest('[data-slide]');
+    if(b){show(+b.dataset.slide);return}
+    if(e.target.closest('.hero-slide-pause')){
+      paused=!paused;pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?'Play slideshow':'Pause slideshow');schedule();
+    }
+  });
+  document.addEventListener('visibilitychange',schedule);
+  show(0);
+})();
+

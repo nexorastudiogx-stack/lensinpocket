@@ -149,3 +149,58 @@ html,body{overscroll-behavior-y:contain}
   .footer-contact>.offline-panel{grid-column:1/-1;grid-row:5;margin-top:20px;max-width:none}
   .footer .footer-base{grid-row:6}
 }
+/* Monochrome contact sheet and composition studies */
+.monochrome{background:#15191a;color:#f1eee6;padding:clamp(56px,8vw,128px) var(--gutter,6vw)}
+.monochrome .eyebrow{color:#c5c6c0}
+.mono-heading h2,.see-take h2{font-size:clamp(46px,7.4vw,118px);line-height:.94;letter-spacing:-.045em;margin:20px 0}
+.mono-heading h2 em{color:#bfc4c2;font-style:normal}
+.mono-heading p,.see-intro{font-size:clamp(16px,1.5vw,22px);line-height:1.55;max-width:650px}
+.mono-heading p{color:#c5c6c0}
+.mono-lead{display:grid;grid-template-columns:1.45fr .55fr;gap:clamp(20px,4vw,70px);align-items:center;margin:40px 0}
+.mono-lead-copy small,.mono-divider,.mono-card small,.see-frame small{font-size:11px;letter-spacing:.16em;font-weight:700}
+.mono-lead-copy h3{font-size:clamp(28px,3.4vw,56px);line-height:1.05;margin:18px 0}
+.mono-lead-copy p{color:#c5c6c0;line-height:1.55}
+.mono-divider{display:flex;justify-content:space-between;border-top:1px solid #666;padding:20px 0;color:#c5c6c0}
+.mono-grid{columns:3;column-gap:clamp(14px,2vw,32px)}
+.mono-card,.see-frame{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer;break-inside:avoid;margin:0 0 24px}
+.mono-card img,.see-frame img{display:block;width:100%;height:auto;object-fit:contain}
+.mono-card span,.see-frame span{display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center;padding:12px 0;border-bottom:1px solid #596061}
+.mono-card small,.see-frame small{grid-column:1/-1;opacity:.72}
+.mono-card strong,.see-frame strong{font-size:clamp(17px,1.6vw,25px)}
+.mono-card i,.see-frame i{font-style:normal}
+.mono-full{display:block;max-width:100%;max-height:68vh;width:auto;height:auto;object-fit:contain;margin:auto}
+.see-take{padding:clamp(56px,8vw,128px) var(--gutter,6vw);background:#e4ebe4;color:#203b3b}
+.see-take h2 em{font-style:normal;color:#357273}
+.see-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,3vw,44px);align-items:start;margin-top:36px}
+.see-frame img{height:clamp(240px,45vw,650px);background:#cbd6d0;object-fit:contain}
+.see-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.see-controls button{border:1px solid #58716c;border-radius:40px;padding:12px 18px;background:transparent;color:inherit;cursor:pointer}
+.see-controls button:disabled{opacity:.4;cursor:default}
+@media(max-width:700px){
+ .mono-lead{grid-template-columns:1fr;gap:0;margin:24px 0}
+ .mono-lead-copy{padding-bottom:20px}
+ .mono-grid{columns:2;column-gap:12px}
+ .mono-card,.see-frame{margin-bottom:14px}
+ .mono-card strong,.see-frame strong{font-size:16px}
+ .see-pair{gap:10px}
+ .see-frame img{height:clamp(150px,53vw,350px)}
+ .see-controls button{padding:10px 12px;font-size:13px}
+}
+@media(max-width:360px){.mono-grid{columns:1}}
+.hero-photo-slide{position:absolute;inset:0;z-index:1;opacity:0;background-size:cover;background-position:center;pointer-events:none;transition:opacity 1.8s ease-in-out}
+.hero-photo-slide.is-active{opacity:1}
+.hero-image::after{z-index:2;pointer-events:none}
+.hero-slide-controls{position:absolute;z-index:4;right:4%;bottom:20px;display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:30px;background:rgba(18,35,37,.52);backdrop-filter:blur(8px)}
+.hero-slide-controls button{border:0;cursor:pointer;padding:0;background:rgba(255,255,255,.55);width:8px;height:8px;border-radius:50%}
+.hero-slide-controls button[aria-current="true"]{width:20px;border-radius:8px;background:#f3e8d2}
+.hero-slide-controls .hero-slide-pause{width:22px;height:22px;background:transparent;color:#fff;font-size:14px;line-height:1}
+.hero-slide-controls button:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:760px){
+ .hero-photo-slide{background-position:center}
+ .hero-slide-controls{bottom:12px;right:5%;gap:5px;padding:4px 7px}
+ .hero-slide-controls button{width:6px;height:6px}
+ .hero-slide-controls button[aria-current="true"]{width:14px}
+}
+@media(prefers-reduced-motion:reduce){.hero-photo-slide{transition:none}}
+.hero .device-label{bottom:70px}
+@media(max-width:760px){.hero .device-label{display:none}}
