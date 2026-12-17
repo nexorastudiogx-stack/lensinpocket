@@ -1,4 +1,4 @@
-const CACHE='lens-in-pocket-780a326e939c028f';
+const CACHE='lens-in-pocket-0bc08fe277ee1c5a';
 const CORE=['/','/index.html','/style.css','/motion.css','/mobile.css','/editorial.css','/theme.css','/app.js','/photos.js','/install.js','/manifest.webmanifest','/public/images/mark.svg','/public/images/app-192.png','/public/images/app-512.png','/public/photos/photo-11.jpg','/public/photos/photo-09.jpg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting()));
